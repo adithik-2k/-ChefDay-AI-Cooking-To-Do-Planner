@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChefDay AI - Personalized Cooking To-Do List & Meal Planner</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-decorations">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-logo">
+                <i class="fa-solid fa-utensils logo-icon"></i>
+                <div class="logo-text">
+                    <h1>ChefDay <span class="accent-text">AI</span></h1>
+                    <p class="tagline">Your personalized cooking roadmap & day planner</p>
+                </div>
+            </div>
+            
+            <button id="toggle-api-btn" class="settings-btn">
+                <i class="fa-solid fa-key"></i> API Configuration
+            </button>
+        </header>
+
+        <!-- API SETTINGS DRAWER -->
+        <section id="api-drawer" class="api-drawer hidden">
+            <div class="drawer-content">
+                <h3><i class="fa-solid fa-gears"></i> Gemini AI Configuration</h3>
+                <p>Provide your Gemini API Key to enable real-time personalized plan generation. If omitted, ChefDay will run in <strong>Demo Mode</strong> with smart pre-configured plans.</p>
+                
+                <div class="api-input-group">
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input type="password" id="api-key-input" placeholder="Enter Gemini API Key (AIzaSy...)" autocomplete="off">
+                    </div>
+                    <button id="save-api-btn" class="primary-btn">Save Key</button>
+                    <button id="clear-api-btn" class="danger-btn hidden">Clear Key</button>
+                </div>
+                <div id="api-status-msg" class="api-status-msg">
+                    <span class="status-badge demo"><i class="fa-solid fa-circle-play"></i> Running in Demo Mode</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN LAYOUT GRID -->
+        <main class="main-grid">
+            
+            <!-- LEFT COLUMN: CONTROLS & INPUTS -->
+            <section class="controls-card glass-panel">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-sliders"></i> Plan Your Day</h2>
+                    <p>Tell ChefDay about your schedule and preferences</p>
+                </div>
+
+                <form id="planner-form" class="planner-form">
+                    <!-- Day Style / Schedule Context -->
+                    <div class="form-group">
+                        <label for="day-style"><i class="fa-solid fa-calendar-day"></i> Day Pace & Workload</label>
+                        <select id="day-style" required>
+                            <option value="busy">Super Busy (Pack/desk lunch, express dinners)</option>
+                            <option value="moderate" selected>Moderate (Standard day, average prep time)</option>
+                            <option value="relaxed">Relaxed / Flex (Time to simmer, bake, or prep ahead)</option>
+                        </select>
+                    </div>
+
+                    <!-- Available Cooking Time Limit -->
+                    <div class="form-group">
+                        <label for="cook-time"><i class="fa-solid fa-clock"></i> Max Cumulative Cook Time</label>
+                        <select id="cook-time" required>
+                            <option value="quick">Express (< 30 mins total)</option>
+                            <option value="moderate" selected>Standard (30 - 60 mins total)</option>
+                            <option value="flex">Flexible (60+ mins total)</option>
+                        </select>
+                    </div>
+
+                    <!-- Dietary Restrictions -->
+                    <div class="form-group">
+                        <label for="diet-pref"><i class="fa-solid fa-carrot"></i> Dietary Style</label>
+                        <select id="diet-pref" required>
+                            <option value="none" selected>No Restrictions (Anything goes)</option>
+                            <option value="vegetarian">Vegetarian</option>
+                            <option value="vegan">Vegan</option>
+                            <option value="keto">Keto (Low-carb, high-fat)</option>
+                            <option value="gluten-free">Gluten-Free</option>
+                        </select>
+                    </div>
+
+                    <!-- Scale / Servings -->
+                    <div class="form-row">
+                        <div class="form-group half-width">
+                            <label for="servings"><i class="fa-solid fa-users"></i> Serving Size</label>
+                            <input type="number" id="servings" min="1" max="10" value="2" required>
+                        </div>
+                        
+                        <div class="form-group half-width">
+                            <label for="budget-level"><i class="fa-solid fa-wallet"></i> Budget Profile</label>
+                            <select id="budget-level" required>
+                                <option value="thrifty" selected>Thrifty ($)</option>
+                                <option value="balanced">Balanced ($$)</option>
+                                <option value="premium">Premium ($$$)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Target Dollar Budget -->
+                    <div class="form-group">
+                        <label for="budget-amount"><i class="fa-solid fa-dollar-sign"></i> Max Shopping Budget ($)</label>
+                        <div class="budget-input-wrapper">
+                            <span class="currency-prefix">$</span>
+                            <input type="number" id="budget-amount" min="5" max="200" value="25" required>
+                        </div>
+                        <small class="helper-text">Estimated cost check for total grocery shopping needed.</small>
+                    </div>
+
+                    <!-- Custom Preferences / Excluded ingredients -->
+                    <div class="form-group">
+                        <label for="dislikes-input"><i class="fa-solid fa-ban"></i> Dislikes & Allergies (Optional)</label>
+                        <input type="text" id="dislikes-input" placeholder="e.g., mushrooms, cilantro, shellfish">
+                    </div>
+
+                    <button type="submit" id="generate-btn" class="generate-btn-primary">
+                        <span><i class="fa-solid fa-wand-magic-sparkles"></i> Generate Cooking Roadmap</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- RIGHT COLUMN: DYNAMIC AI ROADMAP RESULTS -->
+            <section class="results-column">
+                
+                <!-- EMPTY STATE -->
+                <div id="results-empty" class="empty-state-card glass-panel">
+                    <div class="empty-icon-container">
+                        <i class="fa-solid fa-kitchen-set"></i>
+                    </div>
+                    <h2>Prepare Your Culinary Day</h2>
+                    <p>Adjust your schedule, dietary preferences, and budget. Click <strong>Generate Cooking Roadmap</strong> to build your customized interactive plan.</p>
+                </div>
+
+                <!-- LOADING STATE -->
+                <div id="results-loading" class="loading-state-card glass-panel hidden">
+                    <div class="spinner-container">
+                        <div class="chef-spinner"></div>
+                    </div>
+                    <h2>Consulting the Chef AI...</h2>
+                    <p id="loading-message">Curating recipes for your busy day...</p>
+                </div>
+
+                <!-- CONTENT STATE (Main dashboard) -->
+                <div id="results-content" class="results-dashboard hidden">
+                    
+                    <!-- TABULAR MEAL OVERVIEW -->
+                    <div class="dashboard-section glass-panel">
+                        <div class="section-title">
+                            <h3><i class="fa-solid fa-plate-wheat"></i> Today's Menu</h3>
+                            <span class="badge info-badge" id="meal-summary-badge">3 Meals • 4 Servings</span>
+                        </div>
+                        
+                        <div class="meals-grid">
+                            <!-- Breakfast Card -->
+                            <div class="meal-card breakfast">
+                                <div class="meal-time"><span class="time-dot"></span>Breakfast</div>
+                                <h4 id="breakfast-title">Avocado Toast & Egg</h4>
+                                <div class="meal-meta">
+                                    <span><i class="fa-regular fa-clock"></i> <span id="breakfast-time">10m</span></span>
+                                    <span><i class="fa-solid fa-fire-burner"></i> <span id="breakfast-difficulty">Easy</span></span>
+                                </div>
+                            </div>
+                            <!-- Lunch Card -->
+                            <div class="meal-card lunch">
+                                <div class="meal-time"><span class="time-dot"></span>Lunch</div>
+                                <h4 id="lunch-title">Mediterranean Salad</h4>
+                                <div class="meal-meta">
+                                    <span><i class="fa-regular fa-clock"></i> <span id="lunch-time">15m</span></span>
+                                    <span><i class="fa-solid fa-fire-burner"></i> <span id="lunch-difficulty">Easy</span></span>
+                                </div>
+                            </div>
+                            <!-- Dinner Card -->
+                            <div class="meal-card dinner">
+                                <div class="meal-time"><span class="time-dot"></span>Dinner</div>
+                                <h4 id="dinner-title">Garlic Butter Salmon</h4>
+                                <div class="meal-meta">
+                                    <span><i class="fa-regular fa-clock"></i> <span id="dinner-time">25m</span></span>
+                                    <span><i class="fa-solid fa-fire-burner"></i> <span id="dinner-difficulty">Medium</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BUDGET FEASIBILITY DASHBOARD -->
+                    <div class="dashboard-section budget-section glass-panel">
+                        <div class="section-title">
+                            <h3><i class="fa-solid fa-scale-balanced"></i> Budget Feasibility Analysis</h3>
+                        </div>
+                        
+                        <div class="budget-dashboard-grid">
+                            <div class="gauge-card">
+                                <div class="circular-progress-wrapper">
+                                    <div class="circular-progress" id="budget-gauge">
+                                        <div class="inner-circle">
+                                            <span class="gauge-value" id="budget-score">9.2</span>
+                                            <span class="gauge-label">Feasibility Score</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="budget-details">
+                                <div class="cost-comparison">
+                                    <div class="cost-stat">
+                                        <span class="stat-label">Estimated Cost</span>
+                                        <span class="stat-value" id="est-cost">$18.50</span>
+                                    </div>
+                                    <div class="cost-separator">vs</div>
+                                    <div class="cost-stat">
+                                        <span class="stat-label">Target Limit</span>
+                                        <span class="stat-value text-muted" id="target-cost-display">$25.00</span>
+                                    </div>
+                                </div>
+                                <div class="budget-status-bar-wrapper">
+                                    <div class="budget-status-bar" id="budget-status-bar"></div>
+                                </div>
+                                <div class="feasibility-verdict" id="feasibility-verdict">
+                                    <i class="fa-solid fa-circle-check success-color"></i> Highly feasible! Well within your $25 limit.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BUDGET SAVING / SUBSTITUTE RECOMMENDATIONS -->
+                        <div class="substitutes-box">
+                            <div class="sub-header">
+                                <i class="fa-solid fa-shuffle"></i> Cost-Saving Substitutes & Tips
+                            </div>
+                            <ul id="substitute-list" class="substitute-list">
+                                <!-- Dynamically filled -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- TWO-COLUMN DETAILED VIEWS: GROCERIES AND TO-DO LIST -->
+                    <div class="detail-split-grid">
+                        
+                        <!-- GROCERY CHECKLIST -->
+                        <div class="grocery-card glass-panel">
+                            <div class="section-title flex-title">
+                                <h3><i class="fa-solid fa-cart-shopping"></i> Grocery List</h3>
+                                <button class="btn-text-only" id="check-all-groceries">Check All</button>
+                            </div>
+                            <p class="panel-subtitle">Check items you already have at home</p>
+                            
+                            <div id="grocery-list-container" class="checklist-items">
+                                <!-- Dynamic check groups -->
+                            </div>
+                        </div>
+
+                        <!-- COOKING TO-DO ROADMAP -->
+                        <div class="roadmap-card glass-panel">
+                            <div class="section-title">
+                                <h3><i class="fa-solid fa-list-check"></i> Cooking Roadmap</h3>
+                                <span class="badge success-badge" id="roadmap-progress-badge">0/6 Done</span>
+                            </div>
+                            
+                            <!-- Progress Bar -->
+                            <div class="global-progress-container">
+                                <div class="progress-bar-track">
+                                    <div class="progress-bar-fill" id="roadmap-progress-fill"></div>
+                                </div>
+                                <div class="progress-percent" id="roadmap-progress-percent">0% Completed</div>
+                            </div>
+
+                            <div id="roadmap-steps-container" class="roadmap-steps">
+                                <!-- Dynamic cooking steps -->
+                            </div>
+                        </div>
+
+                    </div> <!-- End of Detail Split Grid -->
+
+                </div> <!-- End of Results Dashboard -->
+
+            </section>
+        </main>
+        
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <p>ChefDay AI • Built with vanilla web tech and Gemini AI • 2026</p>
+        </footer>
+    </div>
+
+    <!-- CONFETTI CELEBRATION CONTAINER -->
+    <div id="confetti-container" class="confetti-container"></div>
+
+    <!-- Custom App Script -->
+    <script src="app.js"></script>
+</body>
+</html>
